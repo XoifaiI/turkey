@@ -1,0 +1,381 @@
+use crate::aegis::AegisVariant;
+use crate::arch::AegisOps;
+use crate::arch::ops_aead::define_aegis_ops;
+use crate::cpu::{Backend, CAP_X86_NATIVE_512, CpuCaps, dispatch_pick};
+
+include_x86_asm!("aegis/aegis_aesni.s");
+include_x86_asm!("aegis/aegis128_vaes256.s");
+include_x86_asm!("aegis/aegis256_vaes256.s");
+include_x86_asm!("aegis/aegis128_vaes.s");
+include_x86_asm!("aegis/aegis256_vaes.s");
+
+define_aegis_ops!(
+    OPS_128L_AESNI,
+    16,
+    16,
+    32,
+    turkey_aegis128l_init_aesni,
+    turkey_aegis128l_absorb_aesni,
+    turkey_aegis128l_enc_aesni,
+    turkey_aegis128l_dec_aesni,
+    turkey_aegis128l_dec_partial_aesni,
+    turkey_aegis128l_finalize_aesni,
+    turkey_aegis128l_finalize_mac_aesni,
+    turkey_aegis128l_seal_oneshot_aesni,
+    turkey_aegis128l_open_oneshot_aesni,
+    turkey_aegis128l_mac_oneshot_aesni
+);
+define_aegis_ops!(
+    OPS_128X2_AESNI,
+    16,
+    16,
+    64,
+    turkey_aegis128x2_init_aesni,
+    turkey_aegis128x2_absorb_aesni,
+    turkey_aegis128x2_enc_aesni,
+    turkey_aegis128x2_dec_aesni,
+    turkey_aegis128x2_dec_partial_aesni,
+    turkey_aegis128x2_finalize_aesni,
+    turkey_aegis128x2_finalize_mac_aesni,
+    turkey_aegis128x2_seal_oneshot_aesni,
+    turkey_aegis128x2_open_oneshot_aesni,
+    turkey_aegis128x2_mac_oneshot_aesni
+);
+define_aegis_ops!(
+    OPS_128X4_AESNI,
+    16,
+    16,
+    128,
+    turkey_aegis128x4_init_aesni,
+    turkey_aegis128x4_absorb_aesni,
+    turkey_aegis128x4_enc_aesni,
+    turkey_aegis128x4_dec_aesni,
+    turkey_aegis128x4_dec_partial_aesni,
+    turkey_aegis128x4_finalize_aesni,
+    turkey_aegis128x4_finalize_mac_aesni,
+    turkey_aegis128x4_seal_oneshot_aesni,
+    turkey_aegis128x4_open_oneshot_aesni,
+    turkey_aegis128x4_mac_oneshot_aesni
+);
+define_aegis_ops!(
+    OPS_256_AESNI,
+    32,
+    32,
+    16,
+    turkey_aegis256_init_aesni,
+    turkey_aegis256_absorb_aesni,
+    turkey_aegis256_enc_aesni,
+    turkey_aegis256_dec_aesni,
+    turkey_aegis256_dec_partial_aesni,
+    turkey_aegis256_finalize_aesni,
+    turkey_aegis256_finalize_mac_aesni,
+    turkey_aegis256_seal_oneshot_aesni,
+    turkey_aegis256_open_oneshot_aesni,
+    turkey_aegis256_mac_oneshot_aesni
+);
+define_aegis_ops!(
+    OPS_256X2_AESNI,
+    32,
+    32,
+    32,
+    turkey_aegis256x2_init_aesni,
+    turkey_aegis256x2_absorb_aesni,
+    turkey_aegis256x2_enc_aesni,
+    turkey_aegis256x2_dec_aesni,
+    turkey_aegis256x2_dec_partial_aesni,
+    turkey_aegis256x2_finalize_aesni,
+    turkey_aegis256x2_finalize_mac_aesni,
+    turkey_aegis256x2_seal_oneshot_aesni,
+    turkey_aegis256x2_open_oneshot_aesni,
+    turkey_aegis256x2_mac_oneshot_aesni
+);
+define_aegis_ops!(
+    OPS_256X4_AESNI,
+    32,
+    32,
+    64,
+    turkey_aegis256x4_init_aesni,
+    turkey_aegis256x4_absorb_aesni,
+    turkey_aegis256x4_enc_aesni,
+    turkey_aegis256x4_dec_aesni,
+    turkey_aegis256x4_dec_partial_aesni,
+    turkey_aegis256x4_finalize_aesni,
+    turkey_aegis256x4_finalize_mac_aesni,
+    turkey_aegis256x4_seal_oneshot_aesni,
+    turkey_aegis256x4_open_oneshot_aesni,
+    turkey_aegis256x4_mac_oneshot_aesni
+);
+
+define_aegis_ops!(
+    OPS_128L_VAES256,
+    16,
+    16,
+    32,
+    turkey_aegis128l_init_vaes256,
+    turkey_aegis128l_absorb_vaes256,
+    turkey_aegis128l_enc_vaes256,
+    turkey_aegis128l_dec_vaes256,
+    turkey_aegis128l_dec_partial_vaes256,
+    turkey_aegis128l_finalize_vaes256,
+    turkey_aegis128l_finalize_mac_vaes256,
+    turkey_aegis128l_seal_oneshot_vaes256,
+    turkey_aegis128l_open_oneshot_vaes256,
+    turkey_aegis128l_mac_oneshot_vaes256
+);
+define_aegis_ops!(
+    OPS_128X2_VAES256,
+    16,
+    16,
+    64,
+    turkey_aegis128x2_init_vaes256,
+    turkey_aegis128x2_absorb_vaes256,
+    turkey_aegis128x2_enc_vaes256,
+    turkey_aegis128x2_dec_vaes256,
+    turkey_aegis128x2_dec_partial_vaes256,
+    turkey_aegis128x2_finalize_vaes256,
+    turkey_aegis128x2_finalize_mac_vaes256,
+    turkey_aegis128x2_seal_oneshot_vaes256,
+    turkey_aegis128x2_open_oneshot_vaes256,
+    turkey_aegis128x2_mac_oneshot_vaes256
+);
+define_aegis_ops!(
+    OPS_128X4_VAES256,
+    16,
+    16,
+    128,
+    turkey_aegis128x4_init_vaes256,
+    turkey_aegis128x4_absorb_vaes256,
+    turkey_aegis128x4_enc_vaes256,
+    turkey_aegis128x4_dec_vaes256,
+    turkey_aegis128x4_dec_partial_vaes256,
+    turkey_aegis128x4_finalize_vaes256,
+    turkey_aegis128x4_finalize_mac_vaes256,
+    turkey_aegis128x4_seal_oneshot_vaes256,
+    turkey_aegis128x4_open_oneshot_vaes256,
+    turkey_aegis128x4_mac_oneshot_vaes256
+);
+define_aegis_ops!(
+    OPS_256X2_VAES256,
+    32,
+    32,
+    32,
+    turkey_aegis256x2_init_vaes256,
+    turkey_aegis256x2_absorb_vaes256,
+    turkey_aegis256x2_enc_vaes256,
+    turkey_aegis256x2_dec_vaes256,
+    turkey_aegis256x2_dec_partial_vaes256,
+    turkey_aegis256x2_finalize_vaes256,
+    turkey_aegis256x2_finalize_mac_vaes256,
+    turkey_aegis256x2_seal_oneshot_vaes256,
+    turkey_aegis256x2_open_oneshot_vaes256,
+    turkey_aegis256x2_mac_oneshot_vaes256
+);
+define_aegis_ops!(
+    OPS_256X4_VAES256,
+    32,
+    32,
+    64,
+    turkey_aegis256x4_init_vaes256,
+    turkey_aegis256x4_absorb_vaes256,
+    turkey_aegis256x4_enc_vaes256,
+    turkey_aegis256x4_dec_vaes256,
+    turkey_aegis256x4_dec_partial_vaes256,
+    turkey_aegis256x4_finalize_vaes256,
+    turkey_aegis256x4_finalize_mac_vaes256,
+    turkey_aegis256x4_seal_oneshot_vaes256,
+    turkey_aegis256x4_open_oneshot_vaes256,
+    turkey_aegis256x4_mac_oneshot_vaes256
+);
+
+define_aegis_ops!(
+    OPS_128L_VAES,
+    16,
+    16,
+    32,
+    turkey_aegis128l_init_vaes,
+    turkey_aegis128l_absorb_vaes,
+    turkey_aegis128l_enc_vaes,
+    turkey_aegis128l_dec_vaes,
+    turkey_aegis128l_dec_partial_vaes,
+    turkey_aegis128l_finalize_vaes,
+    turkey_aegis128l_finalize_mac_vaes,
+    turkey_aegis128l_seal_oneshot_vaes,
+    turkey_aegis128l_open_oneshot_vaes,
+    turkey_aegis128l_mac_oneshot_vaes
+);
+define_aegis_ops!(
+    OPS_128X2_VAES,
+    16,
+    16,
+    64,
+    turkey_aegis128x2_init_vaes,
+    turkey_aegis128x2_absorb_vaes,
+    turkey_aegis128x2_enc_vaes,
+    turkey_aegis128x2_dec_vaes,
+    turkey_aegis128x2_dec_partial_vaes,
+    turkey_aegis128x2_finalize_vaes,
+    turkey_aegis128x2_finalize_mac_vaes,
+    turkey_aegis128x2_seal_oneshot_vaes,
+    turkey_aegis128x2_open_oneshot_vaes,
+    turkey_aegis128x2_mac_oneshot_vaes
+);
+define_aegis_ops!(
+    OPS_128X4_VAES,
+    16,
+    16,
+    128,
+    turkey_aegis128x4_init_vaes,
+    turkey_aegis128x4_absorb_vaes,
+    turkey_aegis128x4_enc_vaes,
+    turkey_aegis128x4_dec_vaes,
+    turkey_aegis128x4_dec_partial_vaes,
+    turkey_aegis128x4_finalize_vaes,
+    turkey_aegis128x4_finalize_mac_vaes,
+    turkey_aegis128x4_seal_oneshot_vaes,
+    turkey_aegis128x4_open_oneshot_vaes,
+    turkey_aegis128x4_mac_oneshot_vaes
+);
+define_aegis_ops!(
+    OPS_256_VAES,
+    32,
+    32,
+    16,
+    turkey_aegis256_init_vaes,
+    turkey_aegis256_absorb_vaes,
+    turkey_aegis256_enc_vaes,
+    turkey_aegis256_dec_vaes,
+    turkey_aegis256_dec_partial_vaes,
+    turkey_aegis256_finalize_vaes,
+    turkey_aegis256_finalize_mac_vaes,
+    turkey_aegis256_seal_oneshot_vaes,
+    turkey_aegis256_open_oneshot_vaes,
+    turkey_aegis256_mac_oneshot_vaes
+);
+define_aegis_ops!(
+    OPS_256X2_VAES,
+    32,
+    32,
+    32,
+    turkey_aegis256x2_init_vaes,
+    turkey_aegis256x2_absorb_vaes,
+    turkey_aegis256x2_enc_vaes,
+    turkey_aegis256x2_dec_vaes,
+    turkey_aegis256x2_dec_partial_vaes,
+    turkey_aegis256x2_finalize_vaes,
+    turkey_aegis256x2_finalize_mac_vaes,
+    turkey_aegis256x2_seal_oneshot_vaes,
+    turkey_aegis256x2_open_oneshot_vaes,
+    turkey_aegis256x2_mac_oneshot_vaes
+);
+define_aegis_ops!(
+    OPS_256X4_VAES,
+    32,
+    32,
+    64,
+    turkey_aegis256x4_init_vaes,
+    turkey_aegis256x4_absorb_vaes,
+    turkey_aegis256x4_enc_vaes,
+    turkey_aegis256x4_dec_vaes,
+    turkey_aegis256x4_dec_partial_vaes,
+    turkey_aegis256x4_finalize_vaes,
+    turkey_aegis256x4_finalize_mac_vaes,
+    turkey_aegis256x4_seal_oneshot_vaes,
+    turkey_aegis256x4_open_oneshot_vaes,
+    turkey_aegis256x4_mac_oneshot_vaes
+);
+
+define_aegis_ops!(
+    OPS_128X4_VAES512,
+    16,
+    16,
+    128,
+    turkey_aegis128x4_init_vaes512,
+    turkey_aegis128x4_absorb_vaes512,
+    turkey_aegis128x4_enc_vaes512,
+    turkey_aegis128x4_dec_vaes512,
+    turkey_aegis128x4_dec_partial_vaes512,
+    turkey_aegis128x4_finalize_vaes512,
+    turkey_aegis128x4_finalize_mac_vaes512,
+    turkey_aegis128x4_seal_oneshot_vaes512,
+    turkey_aegis128x4_open_oneshot_vaes512,
+    turkey_aegis128x4_mac_oneshot_vaes512
+);
+define_aegis_ops!(
+    OPS_256X4_VAES512,
+    32,
+    32,
+    64,
+    turkey_aegis256x4_init_vaes512,
+    turkey_aegis256x4_absorb_vaes512,
+    turkey_aegis256x4_enc_vaes512,
+    turkey_aegis256x4_dec_vaes512,
+    turkey_aegis256x4_dec_partial_vaes512,
+    turkey_aegis256x4_finalize_vaes512,
+    turkey_aegis256x4_finalize_mac_vaes512,
+    turkey_aegis256x4_seal_oneshot_vaes512,
+    turkey_aegis256x4_open_oneshot_vaes512,
+    turkey_aegis256x4_mac_oneshot_vaes512
+);
+
+type AegisTier = [&'static AegisOps; 6];
+
+static TIER_VAES512: AegisTier = [
+    &OPS_128L_VAES,
+    &OPS_128X2_VAES,
+    &OPS_128X4_VAES512,
+    &OPS_256_VAES,
+    &OPS_256X2_VAES,
+    &OPS_256X4_VAES512,
+];
+static TIER_VAES: AegisTier = [
+    &OPS_128L_VAES,
+    &OPS_128X2_VAES,
+    &OPS_128X4_VAES,
+    &OPS_256_VAES,
+    &OPS_256X2_VAES,
+    &OPS_256X4_VAES,
+];
+static TIER_VAES256: AegisTier = [
+    &OPS_128L_VAES256,
+    &OPS_128X2_VAES256,
+    &OPS_128X4_VAES256,
+    &OPS_256_AESNI,
+    &OPS_256X2_VAES256,
+    &OPS_256X4_VAES256,
+];
+static TIER_AESNI: AegisTier = [
+    &OPS_128L_AESNI,
+    &OPS_128X2_AESNI,
+    &OPS_128X4_AESNI,
+    &OPS_256_AESNI,
+    &OPS_256X2_AESNI,
+    &OPS_256X4_AESNI,
+];
+
+static BACKENDS: [Backend<AegisTier>; 4] = [
+    Backend {
+        required_caps: CpuCaps::X86_BASELINE
+            | CpuCaps::X86_AVX512
+            | CpuCaps::X86_VAES
+            | CAP_X86_NATIVE_512,
+        ops: &TIER_VAES512,
+    },
+    Backend {
+        required_caps: CpuCaps::X86_BASELINE | CpuCaps::X86_AVX512 | CpuCaps::X86_VAES,
+        ops: &TIER_VAES,
+    },
+    Backend {
+        required_caps: CpuCaps::X86_BASELINE | CpuCaps::X86_VAES256,
+        ops: &TIER_VAES256,
+    },
+    Backend {
+        required_caps: CpuCaps::X86_BASELINE,
+        ops: &TIER_AESNI,
+    },
+];
+
+#[inline]
+#[must_use]
+pub(crate) fn ops(variant: AegisVariant) -> Option<&'static AegisOps> {
+    dispatch_pick(&BACKENDS).map(|tier| tier[variant as usize])
+}

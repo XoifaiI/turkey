@@ -1,0 +1,77 @@
+[package]
+name = "turkey-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+arbitrary = { version = "1", features = ["derive"] }
+libfuzzer-sys = "0.4"
+turkey = { path = "../crates/turkey" }
+turkey-mem = { path = "../crates/turkey-mem" }
+
+[[bin]]
+name = "aead"
+path = "fuzz_targets/aead.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hashes"
+path = "fuzz_targets/hashes.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "curve25519"
+path = "fuzz_targets/curve25519.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mlkem_xwing"
+path = "fuzz_targets/mlkem_xwing.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mldsa"
+path = "fuzz_targets/mldsa.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "slhdsa"
+path = "fuzz_targets/slhdsa.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "rng"
+path = "fuzz_targets/rng.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mem"
+path = "fuzz_targets/mem.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "runtime"
+path = "fuzz_targets/runtime.rs"
+test = false
+doc = false
+bench = false

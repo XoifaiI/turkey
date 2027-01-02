@@ -1,0 +1,27 @@
+[package]
+name = "turkey"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+bench = false
+
+[features]
+default = []
+os-entropy = []
+ctgrind = []
+
+[lints]
+workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+divan = "0.1"
+proptest = "1"
+
+[[bench]]
+name = "crypto"
+harness = false

@@ -1,0 +1,8 @@
+/target
+/.cache
+/build
+/.vscode
+/fuzz/target
+/fuzz/artifacts
+/fuzz/corpus
+/tools/sancov-fuzzer/target

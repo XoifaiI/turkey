@@ -1,0 +1,239 @@
+use crate::aegis::AegisVariant;
+use crate::arch::AegisOps;
+use crate::arch::ops_aead::define_aegis_ops;
+use crate::cpu::{Backend, CpuCaps, dispatch_pick};
+
+include_arm64_asm!("aegis/aegis128_arm64.s");
+include_arm64_asm!("aegis/aegis128_sha3_arm64.s");
+include_arm64_asm!("aegis/aegis256_arm64.s");
+include_arm64_asm!("aegis/aegis256_sha3_arm64.s");
+
+define_aegis_ops!(
+    OPS_128L_ARM64,
+    16,
+    16,
+    32,
+    turkey_aegis128l_init_arm64,
+    turkey_aegis128l_absorb_arm64,
+    turkey_aegis128l_enc_arm64,
+    turkey_aegis128l_dec_arm64,
+    turkey_aegis128l_dec_partial_arm64,
+    turkey_aegis128l_finalize_arm64,
+    turkey_aegis128l_finalize_mac_arm64,
+    turkey_aegis128l_seal_oneshot_arm64,
+    turkey_aegis128l_open_oneshot_arm64,
+    turkey_aegis128l_mac_oneshot_arm64
+);
+define_aegis_ops!(
+    OPS_128X2_ARM64,
+    16,
+    16,
+    64,
+    turkey_aegis128x2_init_arm64,
+    turkey_aegis128x2_absorb_arm64,
+    turkey_aegis128x2_enc_arm64,
+    turkey_aegis128x2_dec_arm64,
+    turkey_aegis128x2_dec_partial_arm64,
+    turkey_aegis128x2_finalize_arm64,
+    turkey_aegis128x2_finalize_mac_arm64,
+    turkey_aegis128x2_seal_oneshot_arm64,
+    turkey_aegis128x2_open_oneshot_arm64,
+    turkey_aegis128x2_mac_oneshot_arm64
+);
+define_aegis_ops!(
+    OPS_128X4_ARM64,
+    16,
+    16,
+    128,
+    turkey_aegis128x4_init_arm64,
+    turkey_aegis128x4_absorb_arm64,
+    turkey_aegis128x4_enc_arm64,
+    turkey_aegis128x4_dec_arm64,
+    turkey_aegis128x4_dec_partial_arm64,
+    turkey_aegis128x4_finalize_arm64,
+    turkey_aegis128x4_finalize_mac_arm64,
+    turkey_aegis128x4_seal_oneshot_arm64,
+    turkey_aegis128x4_open_oneshot_arm64,
+    turkey_aegis128x4_mac_oneshot_arm64
+);
+define_aegis_ops!(
+    OPS_256_ARM64,
+    32,
+    32,
+    16,
+    turkey_aegis256_init_arm64,
+    turkey_aegis256_absorb_arm64,
+    turkey_aegis256_enc_arm64,
+    turkey_aegis256_dec_arm64,
+    turkey_aegis256_dec_partial_arm64,
+    turkey_aegis256_finalize_arm64,
+    turkey_aegis256_finalize_mac_arm64,
+    turkey_aegis256_seal_oneshot_arm64,
+    turkey_aegis256_open_oneshot_arm64,
+    turkey_aegis256_mac_oneshot_arm64
+);
+define_aegis_ops!(
+    OPS_256X2_ARM64,
+    32,
+    32,
+    32,
+    turkey_aegis256x2_init_arm64,
+    turkey_aegis256x2_absorb_arm64,
+    turkey_aegis256x2_enc_arm64,
+    turkey_aegis256x2_dec_arm64,
+    turkey_aegis256x2_dec_partial_arm64,
+    turkey_aegis256x2_finalize_arm64,
+    turkey_aegis256x2_finalize_mac_arm64,
+    turkey_aegis256x2_seal_oneshot_arm64,
+    turkey_aegis256x2_open_oneshot_arm64,
+    turkey_aegis256x2_mac_oneshot_arm64
+);
+define_aegis_ops!(
+    OPS_256X4_ARM64,
+    32,
+    32,
+    64,
+    turkey_aegis256x4_init_arm64,
+    turkey_aegis256x4_absorb_arm64,
+    turkey_aegis256x4_enc_arm64,
+    turkey_aegis256x4_dec_arm64,
+    turkey_aegis256x4_dec_partial_arm64,
+    turkey_aegis256x4_finalize_arm64,
+    turkey_aegis256x4_finalize_mac_arm64,
+    turkey_aegis256x4_seal_oneshot_arm64,
+    turkey_aegis256x4_open_oneshot_arm64,
+    turkey_aegis256x4_mac_oneshot_arm64
+);
+
+define_aegis_ops!(
+    OPS_128L_SHA3,
+    16,
+    16,
+    32,
+    turkey_aegis128l_init_arm64_sha3,
+    turkey_aegis128l_absorb_arm64_sha3,
+    turkey_aegis128l_enc_arm64_sha3,
+    turkey_aegis128l_dec_arm64_sha3,
+    turkey_aegis128l_dec_partial_arm64_sha3,
+    turkey_aegis128l_finalize_arm64_sha3,
+    turkey_aegis128l_finalize_mac_arm64_sha3,
+    turkey_aegis128l_seal_oneshot_arm64_sha3,
+    turkey_aegis128l_open_oneshot_arm64_sha3,
+    turkey_aegis128l_mac_oneshot_arm64_sha3
+);
+define_aegis_ops!(
+    OPS_128X2_SHA3,
+    16,
+    16,
+    64,
+    turkey_aegis128x2_init_arm64_sha3,
+    turkey_aegis128x2_absorb_arm64_sha3,
+    turkey_aegis128x2_enc_arm64_sha3,
+    turkey_aegis128x2_dec_arm64_sha3,
+    turkey_aegis128x2_dec_partial_arm64_sha3,
+    turkey_aegis128x2_finalize_arm64_sha3,
+    turkey_aegis128x2_finalize_mac_arm64_sha3,
+    turkey_aegis128x2_seal_oneshot_arm64_sha3,
+    turkey_aegis128x2_open_oneshot_arm64_sha3,
+    turkey_aegis128x2_mac_oneshot_arm64_sha3
+);
+define_aegis_ops!(
+    OPS_128X4_SHA3,
+    16,
+    16,
+    128,
+    turkey_aegis128x4_init_arm64_sha3,
+    turkey_aegis128x4_absorb_arm64_sha3,
+    turkey_aegis128x4_enc_arm64_sha3,
+    turkey_aegis128x4_dec_arm64_sha3,
+    turkey_aegis128x4_dec_partial_arm64_sha3,
+    turkey_aegis128x4_finalize_arm64_sha3,
+    turkey_aegis128x4_finalize_mac_arm64_sha3,
+    turkey_aegis128x4_seal_oneshot_arm64_sha3,
+    turkey_aegis128x4_open_oneshot_arm64_sha3,
+    turkey_aegis128x4_mac_oneshot_arm64_sha3
+);
+define_aegis_ops!(
+    OPS_256_SHA3,
+    32,
+    32,
+    16,
+    turkey_aegis256_init_arm64_sha3,
+    turkey_aegis256_absorb_arm64_sha3,
+    turkey_aegis256_enc_arm64_sha3,
+    turkey_aegis256_dec_arm64_sha3,
+    turkey_aegis256_dec_partial_arm64_sha3,
+    turkey_aegis256_finalize_arm64_sha3,
+    turkey_aegis256_finalize_mac_arm64_sha3,
+    turkey_aegis256_seal_oneshot_arm64_sha3,
+    turkey_aegis256_open_oneshot_arm64_sha3,
+    turkey_aegis256_mac_oneshot_arm64_sha3
+);
+define_aegis_ops!(
+    OPS_256X2_SHA3,
+    32,
+    32,
+    32,
+    turkey_aegis256x2_init_arm64_sha3,
+    turkey_aegis256x2_absorb_arm64_sha3,
+    turkey_aegis256x2_enc_arm64_sha3,
+    turkey_aegis256x2_dec_arm64_sha3,
+    turkey_aegis256x2_dec_partial_arm64_sha3,
+    turkey_aegis256x2_finalize_arm64_sha3,
+    turkey_aegis256x2_finalize_mac_arm64_sha3,
+    turkey_aegis256x2_seal_oneshot_arm64_sha3,
+    turkey_aegis256x2_open_oneshot_arm64_sha3,
+    turkey_aegis256x2_mac_oneshot_arm64_sha3
+);
+define_aegis_ops!(
+    OPS_256X4_SHA3,
+    32,
+    32,
+    64,
+    turkey_aegis256x4_init_arm64_sha3,
+    turkey_aegis256x4_absorb_arm64_sha3,
+    turkey_aegis256x4_enc_arm64_sha3,
+    turkey_aegis256x4_dec_arm64_sha3,
+    turkey_aegis256x4_dec_partial_arm64_sha3,
+    turkey_aegis256x4_finalize_arm64_sha3,
+    turkey_aegis256x4_finalize_mac_arm64_sha3,
+    turkey_aegis256x4_seal_oneshot_arm64_sha3,
+    turkey_aegis256x4_open_oneshot_arm64_sha3,
+    turkey_aegis256x4_mac_oneshot_arm64_sha3
+);
+
+type AegisTier = [&'static AegisOps; 6];
+
+static TIER_SHA3: AegisTier = [
+    &OPS_128L_SHA3,
+    &OPS_128X2_SHA3,
+    &OPS_128X4_SHA3,
+    &OPS_256_SHA3,
+    &OPS_256X2_SHA3,
+    &OPS_256X4_SHA3,
+];
+static TIER_BASE: AegisTier = [
+    &OPS_128L_ARM64,
+    &OPS_128X2_ARM64,
+    &OPS_128X4_ARM64,
+    &OPS_256_ARM64,
+    &OPS_256X2_ARM64,
+    &OPS_256X4_ARM64,
+];
+
+static BACKENDS: [Backend<AegisTier>; 2] = [
+    Backend {
+        required_caps: CpuCaps::ARM64_BASELINE | CpuCaps::ARM64_SHA3,
+        ops: &TIER_SHA3,
+    },
+    Backend {
+        required_caps: CpuCaps::ARM64_BASELINE,
+        ops: &TIER_BASE,
+    },
+];
+
+#[inline]
+#[must_use]
+pub(crate) fn ops(variant: AegisVariant) -> Option<&'static AegisOps> {
+    dispatch_pick(&BACKENDS).map(|tier| tier[variant as usize])
+}
