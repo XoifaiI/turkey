@@ -347,16 +347,11 @@ fn fill_chunk_randomizers(
     let mut rand_shake = Shake256::new()?;
     rand_shake.update(chunk.rnd32);
     rand_shake.update(&(chunk.offset as u64).to_le_bytes());
-    for item in chunk.items {
-        rand_shake.update(item.pk);
-        rand_shake.update(item.sig);
-    }
-    let mut reader = rand_shake.finalize_xof();
 
-    let mut rand_bytes = [0u8; 16];
-    let zero4 = [0u64; 4];
     let mut dst = 0usize;
     for (i, item) in chunk.items.iter().enumerate() {
+        rand_shake.update(item.pk);
+        rand_shake.update(item.sig);
         let Some(r_job) = plan.item_r_job[i] else {
             continue;
         };
@@ -371,20 +366,31 @@ fn fill_chunk_randomizers(
 
         let r_bytes: &[u8; 32] = item.sig[..32].try_into().expect("invariant: 64 >= 32");
         entries.k[dst] = hash_k(r_bytes, item.pk, item.msg, ops)?;
+        // Bind k_i = H(R_i || pk_i || msg_i) into the randomizer sponge so fixed/weak rnd32
+        // still cannot yield message independent multipliers.
+        for &w in &entries.k[dst] {
+            rand_shake.update(&w.to_le_bytes());
+        }
+        dst += 1;
+    }
+
+    let mut reader = rand_shake.finalize_xof();
+    let mut rand_bytes = [0u8; 16];
+    let zero4 = [0u64; 4];
+    for idx in 0..dst {
         reader.read(&mut rand_bytes);
-        entries.z[dst] = [
+        entries.z[idx] = [
             load_le64(&rand_bytes[0..8]) | 1,
             load_le64(&rand_bytes[8..16]),
             0,
             0,
         ];
         ops.madd_n(
-            &mut entries.zk[dst],
-            &entries.z[dst],
-            &entries.k[dst],
+            &mut entries.zk[idx],
+            &entries.z[idx],
+            &entries.k[idx],
             &zero4,
         );
-        dst += 1;
     }
     Ok(())
 }
